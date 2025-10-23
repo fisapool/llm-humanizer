@@ -1,0 +1,43 @@
+model:
+  name: "mistralai/Mistral-7B-v0.2"
+  base_model: "mistral"
+  lora:
+    r: 16
+    lora_alpha: 32
+    target_modules: ["q_proj", "v_proj"]
+    lora_dropout: 0.05
+
+training:
+  output_dir: "./models/humanized_model"
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 2e-4
+  num_train_epochs: 3
+  fp16: true
+  save_steps: 500
+  eval_steps: 500
+  logging_steps: 100
+
+data:
+  train_file: "./data/dataset.jsonl"
+  validation_split: 0.1
+  max_length: 512
+  external_sources:
+    kaggle_datasets:
+      - slug: "dataset-owner/dataset-name"
+        preprocess_type: "csv_to_pairs"
+        columns: ["input_col", "output_col"]
+    research_datasets:
+      - url: "https://example.com/dataset.txt"
+        preprocess_type: "text_to_pairs"
+        split_method: "sentence_pairs"
+
+evaluation:
+  test_file: "./data/test_dataset.jsonl"
+  metrics: ["perplexity", "style_consistency"]
+  human_corpus_path: "./data/human_corpus.txt"
+
+training_metrics:
+  enable_during_training: true
+  metrics: ["perplexity"]
+  log_frequency: "eval_steps"  # Same as eval_steps
